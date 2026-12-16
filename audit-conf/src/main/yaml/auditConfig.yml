@@ -51,6 +51,58 @@ audit-info-docker: &docker
     password: password
     encoding: "characterEncoding=UTF-8&characterSetResults=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
 
+audit-info-wk: &docker
+  # ecs-stg:
+  #   AUDIT_THREAD_POOL: 2
+  #   AUDIT_QUEUE_SLEEP_MS: 60000
+  #   AUDIT_QUEUE_CAPACITY: 248
+  #   AUDIT_SIZE_CHECKSUM_BUFFER: 16000000
+  # ecs-prd:
+  #   AUDIT_THREAD_POOL: 8
+  #   AUDIT_QUEUE_SLEEP_MS: 0
+  #   AUDIT_QUEUE_CAPACITY: 248
+  service:
+    threadPool: "{!ENV: AUDIT_THREAD_POOL !DEFAULT: 2}"
+    nodePath: "{!ENV: NODE_PATH !DEFAULT: jar:nodes-stgenv}"
+    auditQualify: "NONE"
+    intervalDays: "0"
+    queueSleepMs: "{!ENV: AUDIT_QUEUE_SLEEP_MS !DEFAULT: 5000}"
+    queueCapacity: "{!ENV: AUDIT_QUEUE_CAPACITY !DEFAULT: 10}"
+    sizeChecksumBuffer: "{!ENV: AUDIT_SIZE_CHECKSUM_BUFFER !DEFAULT: 32000000}"
+    
+  state:
+    id: audit
+    name: UC3
+    description: "UC3 audit micro-service"
+    version: "audit version"
+    serviceScheme: "Fixity/0.2/1.0"
+    
+  cleanup:
+    subject: "Merritt Audit Cleanup"
+    from: "uc3staff@ucop.edu"
+    to: "NONE"
+    msg: "Merritt Audit Cleanup"
+
+  fileLogger:
+    messageMaximumLevel: 5
+    messageMaximumError: 10
+    path: NONE
+    name: audit
+    qualifier: yyMMdd
+    
+  mail:
+    smtp: "smtp.ucop.edu"
+    from: "uc3staff@ucop.edu"
+    
+  db:
+    adapter: mysql2
+    host: "{!ENV: INV_DB_HOST !DEFAULT: localhost:3302}"
+    name: inv
+    user: invrw_dloy
+    password: "{!ENV: INV_DB_PWD !DEFAULT: NONE}"
+    #password: "rummy-731-hornet$"
+    encoding: "characterEncoding=UTF-8&characterSetResults=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"   # schema won't load if it's utf8mb4  
+
 inv-ecs: 
   <<: *docker
 

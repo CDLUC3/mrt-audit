@@ -253,7 +253,12 @@ public class FixityServiceConfig
                 encoding = "?" + encoding;
             }
             String name = dbJSON.getString("name");
-            String url = "jdbc:mysql://" + server + ":3306/" + name + encoding;
+             String url = "";
+            if (server.contains(":")) {
+                url = "jdbc:mysql://" + server + "/" + name + encoding;
+            } else {
+                url = "jdbc:mysql://" + server + ":3306/" + name + encoding;
+            }
             
             Properties dbProp = new Properties();
             dbProp.setProperty("db.url", url);
@@ -304,6 +309,10 @@ public class FixityServiceConfig
         String qualifier = fileLogger.getString("qualifier");
         String path = fileLogger.getString("path");
         String name = fileLogger.getString("name");
+        if (path.equals("NONE")) {
+            LoggerInf logger = new TFileLogger("test", 50, 50);
+            return logger;
+        }
         Properties logprop = new Properties();
         logprop.setProperty("fileLogger.message.maximumLevel", "" + fileLogger.getInt("messageMaximumLevel"));
         logprop.setProperty("fileLogger.error.maximumLevel", "" + fileLogger.getInt("messageMaximumError"));
